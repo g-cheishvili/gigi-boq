@@ -1,3 +1,5 @@
+import { Observable } from 'rxjs';
+
 /** A construction project (PRD §9). */
 export interface Project {
   id: string;
@@ -27,12 +29,11 @@ export type UpdateProjectInput = Partial<CreateProjectInput>;
 
 /**
  * Persistence boundary for projects. Feature code depends on this abstract
- * class as a DI token; the concrete implementation (in-browser SQLite today, a
- * BFF later) is bound by `provideProjectsDataAccess()`. No feature code touches
- * the storage engine directly.
+ * class as a DI token; the concrete implementation (Firestore) is bound by
+ * `provideProjectsDataAccess()`. `watchAll()` streams live updates.
  */
 export abstract class ProjectRepository {
-  abstract list(): Promise<ProjectSummary[]>;
+  abstract watchAll(): Observable<ProjectSummary[]>;
   abstract get(id: string): Promise<Project | null>;
   abstract create(input: CreateProjectInput): Promise<Project>;
   abstract update(id: string, changes: UpdateProjectInput): Promise<Project>;

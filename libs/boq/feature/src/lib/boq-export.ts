@@ -7,6 +7,8 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { switchMap } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -14,7 +16,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { GE } from '@boq/i18n';
-import { BoqDetail, BoqRepository, BoqSummary } from '@boq/boq-data-access';
+import { BoqDetail, BoqRepository } from '@boq/boq-data-access';
 import { Project, ProjectRepository } from '@boq/projects-data-access';
 import { buildBoqWorkbook, downloadBlob } from '@boq/export';
 import { AppBarComponent, CurrencyStore, EmptyStateComponent, MoneyPipe } from '@boq/ui';
@@ -133,10 +135,13 @@ export class BoqExportComponent {
   private readonly snackbar = inject(MatSnackBar);
 
   protected readonly ge = GE;
-  protected readonly boqs = signal<BoqSummary[] | null>(null);
+  protected readonly boqs = toSignal(
+    toObservable(this.projectId).pipe(switchMap((id) => this.boqRepo.watchByProject(id))),
+  );
   protected readonly exporting = signal(false);
   private readonly project = signal<Project | null>(null);
   private readonly selected = signal(new Set<string>());
+  private selectionSeeded = false;
 
   protected readonly selectedCount = computed(() => this.selected().size);
   protected readonly allSelected = computed(() => {
@@ -150,7 +155,15 @@ export class BoqExportComponent {
   constructor() {
     effect(() => {
       const id = this.projectId();
-      void this.load(id);
+      void this.loadProject(id);
+    });
+    // Default to selecting everything once the first list arrives.
+    effect(() => {
+      const list = this.boqs();
+      if (list && !this.selectionSeeded) {
+        this.selectionSeeded = true;
+        this.selected.set(new Set(list.map((b) => b.id)));
+      }
     });
   }
 
@@ -199,14 +212,7 @@ export class BoqExportComponent {
     }
   }
 
-  private async load(projectId: string): Promise<void> {
-    const [project, boqs] = await Promise.all([
-      this.projectRepo.get(projectId),
-      this.boqRepo.listByProject(projectId),
-    ]);
-    this.project.set(project);
-    this.boqs.set(boqs);
-    // Default to exporting everything.
-    this.selected.set(new Set(boqs.map((b) => b.id)));
+  private async loadProject(id: string): Promise<void> {
+    this.project.set(await this.projectRepo.get(id));
   }
 }

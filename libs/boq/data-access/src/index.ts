@@ -1,2 +1,2 @@
 export * from './lib/boq.model';
-export { provideBoqDataAccess } from './lib/boq.sql';
+export { provideBoqDataAccess } from './lib/boq.firestore';

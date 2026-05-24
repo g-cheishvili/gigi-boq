@@ -49,6 +49,12 @@
       ],
       "@boq/settings-feature": [
         "./libs/settings/feature/src/index.ts"
+      ],
+      "@boq/firebase": [
+        "./libs/firebase/src/index.ts"
+      ],
+      "@boq/auth-feature": [
+        "./libs/auth/feature/src/index.ts"
       ]
     }
   },

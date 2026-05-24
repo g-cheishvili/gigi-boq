@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SettingsRepository } from '@boq/settings-data-access';
+import { SessionStore } from '@boq/firebase';
 import { CurrencyStore } from '@boq/ui';
 
 @Component({
@@ -11,15 +12,17 @@ import { CurrencyStore } from '@boq/ui';
   template: `<router-outlet />`,
 })
 export class App {
+  private readonly session = inject(SessionStore);
   private readonly settings = inject(SettingsRepository);
   private readonly currency = inject(CurrencyStore);
 
   constructor() {
-    // Storage is ready (app initializer) by the time the root renders; seed the
-    // active currency so money formatting is correct from the first paint.
-    this.settings
-      .get()
-      .then((s) => this.currency.setCurrency(s.currency))
-      .catch(() => undefined);
+    // While signed in, keep the active currency in sync with the user's settings
+    // (live across devices). Unsubscribes automatically on sign-out.
+    effect((onCleanup) => {
+      if (!this.session.isSignedIn()) return;
+      const sub = this.settings.watch().subscribe((s) => this.currency.setCurrency(s.currency));
+      onCleanup(() => sub.unsubscribe());
+    });
   }
 }

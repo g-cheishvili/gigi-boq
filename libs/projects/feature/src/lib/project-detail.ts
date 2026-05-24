@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { switchMap } from 'rxjs';
 import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -8,7 +10,7 @@ import { MatDialogModule, MatDialog } from '@angular/material/dialog';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { GE } from '@boq/i18n';
 import { Project, ProjectRepository } from '@boq/projects-data-access';
-import { BoqRepository, BoqSummary } from '@boq/boq-data-access';
+import { BoqRepository } from '@boq/boq-data-access';
 import {
   AppBarComponent,
   ConfirmService,
@@ -187,12 +189,15 @@ export class ProjectDetailComponent {
 
   protected readonly ge = GE;
   protected readonly project = signal<Project | null>(null);
-  protected readonly boqs = signal<BoqSummary[] | null>(null);
+  /** Live BOQ list for this project (undefined while loading). */
+  protected readonly boqs = toSignal(
+    toObservable(this.projectId).pipe(switchMap((id) => this.boqRepo.watchByProject(id))),
+  );
 
   constructor() {
     effect(() => {
       const id = this.projectId();
-      void this.load(id);
+      void this.loadProject(id);
     });
   }
 
@@ -205,8 +210,7 @@ export class ProjectDetailComponent {
     if (!current) return;
     const result = await openProjectForm(this.dialog, current);
     if (result) {
-      const updated = await this.projectRepo.update(current.id, result);
-      this.project.set(updated);
+      this.project.set(await this.projectRepo.update(current.id, result));
     }
   }
 
@@ -225,12 +229,7 @@ export class ProjectDetailComponent {
     }
   }
 
-  private async load(id: string): Promise<void> {
-    const [project, boqs] = await Promise.all([
-      this.projectRepo.get(id),
-      this.boqRepo.listByProject(id),
-    ]);
-    this.project.set(project);
-    this.boqs.set(boqs);
+  private async loadProject(id: string): Promise<void> {
+    this.project.set(await this.projectRepo.get(id));
   }
 }

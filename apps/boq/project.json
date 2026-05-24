@@ -9,14 +9,13 @@
   ],
   "targets": {
     "build": {
-      "executor": "@angular/build:application",
-      "outputs": [
-        "{options.outputPath}"
-      ],
+      "executor": "@nx/angular:application",
+      "outputs": ["{options.outputPath}"],
       "options": {
         "outputPath": "dist/apps/boq",
         "browser": "apps/boq/src/main.ts",
         "tsConfig": "apps/boq/tsconfig.app.json",
+        "plugins": ["{projectRoot}/setup-environment.plugin.mjs"],
         "inlineStyleLanguage": "scss",
         "assets": [
           {
@@ -24,13 +23,8 @@
             "input": "apps/boq/public"
           }
         ],
-        "styles": [
-          "apps/boq/src/styles.scss"
-        ],
-        "allowedCommonJsDependencies": [
-          "sql.js",
-          "exceljs"
-        ]
+        "styles": ["apps/boq/src/styles.scss"],
+        "allowedCommonJsDependencies": ["sql.js", "exceljs"]
       },
       "configurations": {
         "production": {
@@ -58,7 +52,8 @@
     },
     "serve": {
       "continuous": true,
-      "executor": "@angular/build:dev-server",
+      "executor": "@nx/angular:dev-server",
+      "plugins": ["{projectRoot}/setup-environment.plugin.mjs"],
       "configurations": {
         "production": {
           "buildTarget": "boq:build:production"

@@ -1,3 +1,5 @@
+import { Observable } from 'rxjs';
+
 /** Payment status of a BOQ. A `paid` BOQ is read-only (PRD §4.2.1). */
 export type PaymentStatus = 'unpaid' | 'paid';
 
@@ -10,7 +12,6 @@ export interface BoqComponent {
   entryId: string;
   kind: ComponentKind;
   name: string;
-  /** Unit-of-measure code (see @boq/i18n). `null` only for unset state. */
   unit: string | null;
   quantity: number;
   unitPrice: number;
@@ -82,9 +83,12 @@ export type UpdateComponentInput = Partial<
 /**
  * Persistence boundary for the BOQ aggregate (BOQ + entries + components).
  * Bound to its concrete implementation by `provideBoqDataAccess()`.
+ * `watch*()` stream live updates; mutations return once the write is queued.
  */
 export abstract class BoqRepository {
-  abstract listByProject(projectId: string): Promise<BoqSummary[]>;
+  abstract watchByProject(projectId: string): Observable<BoqSummary[]>;
+  abstract watchDetail(id: string): Observable<BoqDetail | null>;
+  /** One-shot read (used by export). */
   abstract getDetail(id: string): Promise<BoqDetail | null>;
   abstract create(input: CreateBoqInput): Promise<Boq>;
   abstract update(id: string, changes: UpdateBoqInput): Promise<Boq>;

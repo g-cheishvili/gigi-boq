@@ -2,11 +2,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  effect,
   inject,
   input,
   signal,
 } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { switchMap } from 'rxjs';
 import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -19,7 +20,6 @@ import { MatDialog } from '@angular/material/dialog';
 import { GE, unitLabel } from '@boq/i18n';
 import {
   BoqComponent,
-  BoqDetail,
   BoqEntry,
   BoqRepository,
   ComponentKind,
@@ -326,16 +326,12 @@ export class BoqEditorComponent {
 
   protected readonly ge = GE;
   protected readonly unitLabel = unitLabel;
-  protected readonly boq = signal<BoqDetail | null>(null);
+  /** Live BOQ detail (undefined while loading, null if not found). */
+  protected readonly boq = toSignal(
+    toObservable(this.boqId).pipe(switchMap((id) => this.repo.watchDetail(id))),
+  );
   protected readonly readonly = computed(() => this.boq()?.status === 'paid');
   private readonly expandedIds = signal(new Set<string>());
-
-  constructor() {
-    effect(() => {
-      const id = this.boqId();
-      void this.reload(id);
-    });
-  }
 
   protected materials(entry: BoqEntry): BoqComponent[] {
     return entry.components.filter((c) => c.kind === 'material');
@@ -362,7 +358,6 @@ export class BoqEditorComponent {
     if (!name) return;
     const entry = await this.repo.addEntry({ boqId: this.boqId(), name });
     this.setExpanded(entry.id, true);
-    await this.reload();
   }
 
   protected async editEntry(entry: BoqEntry): Promise<void> {
@@ -370,7 +365,6 @@ export class BoqEditorComponent {
     const name = await openEntryForm(this.dialog, entry.name);
     if (name) {
       await this.repo.updateEntry(entry.id, { name });
-      await this.reload();
     }
   }
 
@@ -384,7 +378,6 @@ export class BoqEditorComponent {
     });
     if (ok) {
       await this.repo.removeEntry(entry.id);
-      await this.reload();
     }
   }
 
@@ -393,7 +386,6 @@ export class BoqEditorComponent {
     const result = await openComponentForm(this.dialog, kind, null);
     if (result) {
       await this.repo.addComponent({ entryId: entry.id, kind, ...result });
-      await this.reload();
     }
   }
 
@@ -402,7 +394,6 @@ export class BoqEditorComponent {
     const result = await openComponentForm(this.dialog, component.kind, component);
     if (result) {
       await this.repo.updateComponent(component.id, result);
-      await this.reload();
     }
   }
 
@@ -416,7 +407,6 @@ export class BoqEditorComponent {
     });
     if (ok) {
       await this.repo.removeComponent(component.id);
-      await this.reload();
     }
   }
 
@@ -429,7 +419,6 @@ export class BoqEditorComponent {
     });
     if (result) {
       await this.repo.update(current.id, result);
-      await this.reload();
     }
   }
 
@@ -456,7 +445,6 @@ export class BoqEditorComponent {
     });
     if (ok) {
       await this.repo.setStatus(this.boqId(), 'paid');
-      await this.reload();
     }
   }
 
@@ -468,11 +456,6 @@ export class BoqEditorComponent {
     });
     if (ok) {
       await this.repo.setStatus(this.boqId(), 'unpaid');
-      await this.reload();
     }
-  }
-
-  private async reload(id: string = this.boqId()): Promise<void> {
-    this.boq.set(await this.repo.getDetail(id));
   }
 }

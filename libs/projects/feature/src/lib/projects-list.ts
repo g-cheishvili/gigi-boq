@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -141,12 +142,10 @@ export class ProjectsListComponent {
   private readonly repo = inject(ProjectRepository);
   private readonly dialog = inject(MatDialog);
   private readonly confirm = inject(ConfirmService);
-  protected readonly ge = GE;
-  protected readonly projects = signal<ProjectSummary[] | null>(null);
 
-  constructor() {
-    void this.reload();
-  }
+  protected readonly ge = GE;
+  /** Live list (undefined while the first snapshot loads). */
+  protected readonly projects = toSignal(this.repo.watchAll());
 
   protected fmtDate(iso: string): string {
     return new Intl.DateTimeFormat('ka-GE', { dateStyle: 'medium' }).format(new Date(iso));
@@ -156,7 +155,6 @@ export class ProjectsListComponent {
     const result = await openProjectForm(this.dialog, null);
     if (result) {
       await this.repo.create(result);
-      await this.reload();
     }
   }
 
@@ -164,7 +162,6 @@ export class ProjectsListComponent {
     const result = await openProjectForm(this.dialog, project);
     if (result) {
       await this.repo.update(project.id, result);
-      await this.reload();
     }
   }
 
@@ -177,11 +174,6 @@ export class ProjectsListComponent {
     });
     if (ok) {
       await this.repo.delete(project.id);
-      await this.reload();
     }
-  }
-
-  private async reload(): Promise<void> {
-    this.projects.set(await this.repo.list());
   }
 }
