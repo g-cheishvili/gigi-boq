@@ -1,0 +1,66 @@
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$orange-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+
+  background: var(--mat-sys-surface-container-low);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+/* Mobile-first centred page container. */
+.boq-page {
+  display: block;
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 16px 16px 112px;
+}
+
+/* Bottom-right floating primary action (comfortable on a phone).
+   `!important` + `inset` override Material's FAB host `position: relative`,
+   which is injected later in the cascade at equal specificity. */
+.boq-fab.boq-fab {
+  position: fixed !important;
+  inset: auto max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) auto !important;
+  z-index: 20;
+}
+
+.boq-spacer {
+  flex: 1 1 auto;
+}
+
+.boq-muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+@media print {
+  .boq-no-print {
+    display: none !important;
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "boq-data-access",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/boq/data-access/src",
+  "projectType": "library",
+  "tags": [
+    "type:data-access",
+    "scope:boq"
+  ],
+  "// targets": "to see all targets run: nx show project boq-data-access --web",
+  "targets": {}
+}

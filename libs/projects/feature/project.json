@@ -1,0 +1,16 @@
+{
+  "name": "projects-feature",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/projects/feature/src",
+  "prefix": "boq",
+  "projectType": "library",
+  "tags": [
+    "type:feature",
+    "scope:projects"
+  ],
+  "targets": {
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}

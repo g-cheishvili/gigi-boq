@@ -1,0 +1,59 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "rootDir": ".",
+    "sourceMap": true,
+    "declaration": false,
+    "moduleResolution": "node",
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "target": "es2015",
+    "module": "esnext",
+    "lib": [
+      "es2020",
+      "dom"
+    ],
+    "skipLibCheck": true,
+    "skipDefaultLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@boq/i18n": [
+        "./libs/i18n/src/index.ts"
+      ],
+      "@boq/storage": [
+        "./libs/storage/src/index.ts"
+      ],
+      "@boq/export": [
+        "./libs/export/src/index.ts"
+      ],
+      "@boq/projects-data-access": [
+        "./libs/projects/data-access/src/index.ts"
+      ],
+      "@boq/boq-data-access": [
+        "./libs/boq/data-access/src/index.ts"
+      ],
+      "@boq/settings-data-access": [
+        "./libs/settings/data-access/src/index.ts"
+      ],
+      "@boq/ui": [
+        "./libs/ui/src/index.ts"
+      ],
+      "@boq/projects-feature": [
+        "./libs/projects/feature/src/index.ts"
+      ],
+      "@boq/boq-feature": [
+        "./libs/boq/feature/src/index.ts"
+      ],
+      "@boq/settings-feature": [
+        "./libs/settings/feature/src/index.ts"
+      ]
+    }
+  },
+  "exclude": [
+    "node_modules",
+    "tmp"
+  ]
+}
