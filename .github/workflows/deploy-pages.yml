@@ -15,7 +15,7 @@ permissions:
 concurrency:
   group: pages
   cancel-in-progress: false
-å
+
 jobs:
   build:
     runs-on: ubuntu-latest
